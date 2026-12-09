@@ -52,6 +52,7 @@ async def test_deploy_ssl_quorum(ops_test: OpsTest, zk_charm, platform: str):
             TLS_NAME,
             application_name=TLS_NAME,
             channel="1/stable",
+            revision=264 if platform == "amd64" else 265,
             num_units=1,
             config=TLS_CONFIG,
         ),
@@ -99,7 +100,7 @@ async def test_remove_tls_provider(ops_test: OpsTest):
 
 
 @pytest.mark.abort_on_fail
-async def test_dns_certificate(ops_test: OpsTest):
+async def test_dns_certificate(ops_test: OpsTest, platform: str):
     # re-set up TLS with DNS-only certs
     await ops_test.model.applications[APP_NAME].set_config(
         {"certificate-include-ip-sans": "false"}
@@ -107,8 +108,9 @@ async def test_dns_certificate(ops_test: OpsTest):
 
     await ops_test.model.deploy(
         TLS_NAME,
-        channel="latest/stable",
         config=TLS_CONFIG,
+        channel="1/stable",
+        revision=264 if platform == "amd64" else 265,
     )
 
     async with ops_test.fast_forward(fast_interval="60s"):
@@ -206,12 +208,13 @@ async def test_manual_tls_chain(ops_test: OpsTest):
 
 
 @pytest.mark.abort_on_fail
-async def test_add_tls_provider_succeeds_after_removal(ops_test: OpsTest):
+async def test_add_tls_provider_succeeds_after_removal(ops_test: OpsTest, platform):
     await asyncio.gather(
         ops_test.model.deploy(
             TLS_NAME,
             application_name=TLS_NAME,
-            channel="latest/stable",
+            channel="1/stable",
+            revision=264 if platform == "amd64" else 265,
             num_units=1,
             config={"ca-common-name": "zookeeper"},
         ),
