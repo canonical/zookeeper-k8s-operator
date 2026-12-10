@@ -32,7 +32,8 @@ async def test_in_place_upgrade(ops_test: OpsTest, zk_charm, platform: str):
         ops_test.model.deploy(
             TLS_NAME,
             application_name=TLS_NAME,
-            channel="latest/stable",
+            channel="1/stable",
+            revision=264 if platform == "amd64" else 265,
             num_units=1,
             config={"ca-common-name": "zookeeper"},
         ),
